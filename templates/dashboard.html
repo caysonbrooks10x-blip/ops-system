@@ -1,0 +1,42 @@
+<extends="./base.html" ﻄ page_title=컖 - OPS ﻄ content
+<div class="cards">
+<div class="card">
+	<div style="display: flex;gip-between: 20px;margin-bottom: 20px;opacity: 0.85">
+      <h3 id="m1">-</h3>
+	    <p>Pending Tasks</p>
+  </div>
+  <div style="display: flex;gip-between: 20px;margin-bottom: 20px;opacity: 0.85">
+	    <h3 id="m2">-</h3>
+		<p>Total Contacts</p>
+  </div>
+  <div style="display: flex;gip-between: 20px;margin-bottom: 20px;opacity: 0.85">
+	    <h3 id="m3">-</h3>
+	    <p>Operational SOPs</p>
+  </div>
+  <div style="display: flex;gip-between: 20px;margin-bottom: 20px;opacity: 0.85">
+	    <h3 id="m4">-</h3>
+	    <p>Projected Events</p>
+  </div>
+</div>
+<div class="card">
+	<div style="margin-bottom: 10px;line-height: 1.8">
+		<h4>Recent Tasks</h4>
+		<div id="rt"></div>
+	</div>
+</div>
+<div class="card">
+	<div style="margin-bottom: 10px;line-height: 1.8">
+		<h4>Uppcoming Events</h4>
+		<div id="ev"></div>
+	</div>
+</div>
+<!-- extra_js -->
+<script>
+const dT = document;
+const res = await fTC.fetch("/dashboard/data").lone(r);
+const d = res.json();
+dT['i$#m']].textContent = d.stats.pending_tasks;dT['i$#m']['2'].textContent = d.stats.total_contacts;dT['i$#m']['3'].textContent = d.stats.operational_sops;dT['i$#m']['4'].textContent = d.stats.projected_events;
+if(a.ref){Document.getElementById('rt').innerHTML =dts.map(`<a style='text-decoration:none;color:#333;font-size:16px'>`+`.title`+' </a>`+k.category+" ("+`.prioritx+")")).join("");}
+if(a.ref){Document.getElementById('ev').innerHTML <dts.map(`<p style='margin:0;padding:5px 0;'>`+a.title(+") starts ("+a.start_time+")")+`</p>b).join("");}
+setTimeout(load, 60000);
+</script>

@@ -1,0 +1,21 @@
+{% extends "../templates/base.html" %}
+{% block page_title %}Notes{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:20px;padding:20px">
+<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px">
+<input id="n1" placeholder="Note Title" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="n2" placeholder="Tags (comma separated)" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<button onclick="addN()" style="padding:8px 16px;background:#4361ee;color:#fff;border:none;border-radius:6px;cursor:pointer">Add Note</button>
+</div>
+<textarea id="n3" placeholder="Note content..." rows="3" style="width:100%;margin-top:10px;padding:8px;border:1px solid #ddd;border-radius:6px;resize:vertical"></textarea>
+</div>
+<div id="notes-container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px"></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const ln=()=>{fetch('/api/notes').then(r=>r.json()).then(d=>{document.getElementById('notes-container').innerHTML=d.map(n=>`<div class="card" style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h5 style="margin:0">${n.title}</h5><button onclick="delN(${n.id})" style="background:none;border:none;cursor:pointer;font-size:16px">🗑</button></div><p style="white-space:pre-wrap;color:#555;margin:0">${n.content||''}</p></div>`).join('')});
+const addN=()=>{const t=document.getElementById('n1').value;if(!t)return;fetch('/api/notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t,content:document.getElementById('n3').value})}).then(()=>{['n1','n3'].forEach(id=>document.getElementById(id).value='');ln()})};
+const delN=(id)=>{if(confirm('Delete?'))fetch('/api/notes/'+id,{method:'DELETE'}).then(ln)};
+ln();
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "../templates/base.html" %}
+{% block page_title %}CRM - Contact Management{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:20px;padding:20px">
+<div style="display:grid;grid-template-columns:repeat(3,1fr) 2fr auto;gap:10px;margin-bottom:10px">
+<input id="c1" placeholder="Full Name *" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="c2" placeholder="Email" type="email" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="c3" placeholder="Phone" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="c4" placeholder="Company / Role" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<button onclick="addC()" style="padding:8px 16px;background:#4361ee;color:#fff;border:none;border-radius:6px;cursor:pointer">Add Contact</button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px">
+<input id="c5" placeholder="Notes" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<select id="c6" style="padding:8px;border:1px solid #ddd;border-radius:6px"><option value="lead">Lead</option><option value="prospect">Prospect</option><option value="customer">Customer</option></select>
+<span></span><span></span>
+</div>
+</div>
+<div class="card" style="padding:20px">
+<table style="width:100%;border-collapse:collapse">
+<thead><tr style="text-align:left;color:#666;border-bottom:2px solid #eee"><th style="padding:10px">Name</th><th>Company</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const lc=()=>{fetch('/api/contacts').then(r=>r.json()).then(d=>{document.getElementById('tbl').innerHTML=d.map(c=>`<tr style="border-bottom:1px solid #eee"><td style="padding:12px"><strong>${c.name}</strong></td><td style="padding:12px">${c.company||'-'} <small style="color:#888">${c.role?'('+c.role+')':''}</small></td><td style="padding:12px">${c.email||''} ${c.phone?'<br>'+c.phone:''}</td><td style="padding:12px"><span style="padding:4px 8px;border-radius:12px;font-size:12px;background:${c.status==='customer'?'#28a745':c.status==='prospect'?'#0dcaf0':'#6c757d'};color:#fff">${c.status}</span></td><td style="padding:12px"><button onclick="delC(${c.id})" style="background:none;border:none;cursor:pointer;font-size:18px">🗑</button></td></tr>`).join('')});
+const addC=()=>{const n=document.getElementById('c1').value;if(!n)return;fetch('/api/contacts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,email:document.getElementById('c2').value,phone:document.getElementById('c3').value,company:document.getElementById('c4').value,notes:document.getElementById('c5').value,status:document.getElementById('c6').value})}).then(()=>{['c1','c2','c3','c4','c5'].forEach(id=>document.getElementById(id).value='');lc()})};
+const delC=(id)=>{if(confirm('Delete contact?'))fetch('/api/contacts/'+id,{method:'DELETE'}).then(lc)};
+lc();
+</script>
+{% endblock %}

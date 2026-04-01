@@ -1,0 +1,30 @@
+{% extends "../templates/base.html" %}
+{% block page_title %}Task Management{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:20px">
+<div style="padding:20px">
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:10px;margin-bottom:10px">
+<input id="t1" placeholder="Task title" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<select id="t2" style="padding:8px;border:1px solid #ddd;border-radius:6px"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+<select id="t3" style="padding:8px;border:1px solid #ddd;border-radius:6px"><option value="pending">Pending</option><option value="in_progress">In Progress</option><option value="done">Done</option></select>
+<input id="t4" placeholder="Category" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<button onclick="addT()" style="padding:8px 16px;background:#4361ee;color:#fff;border:none;border-radius:6px;cursor:pointer">Add</button>
+</div>
+<textarea id="t5" placeholder="Description (optional)" rows="2" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;resize:vertical"></textarea>
+</div>
+</div>
+<div class="card" style="padding:20px">
+<table style="width:100%;border-collapse:collapse">
+<thead><tr style="text-align:left;color:#666;border-bottom:2px solid #eee"><th style="padding:10px">Title</th><th style="padding:10px">Priority</th><th>Status</th><th>Category</th><th></th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const rl=()=>{fetch('/api/tasks').then(r=>r.json()).then(d=>{document.getElementById('tbl').innerHTML=d.map(t=>`<tr style="border-bottom:1px solid #eee"><td style="padding:12px"><strong>${t.title}</strong>${t.description?`<br><small style="color:#888">${t.description}</small>`:''}</td><td style="padding:12px"><span style="padding:4px 8px;border-radius:12px;font-size:12px;background:${t.priority==='high'?'#dc3545':t.priority==='medium'?'#ffc107':'#28a745'};color:#fff">${t.priority}</span></td><td style="padding:12px"><span style="padding:4px 8px;border-radius:12px;font-size:12px;background:${t.status==='done'?'#28a745':t.status==='in_progress'?'#0dcaf0':'#6c757d'};color:#fff">${t.status}</span></td><td style="padding:12px">${t.category||''}</td><td style="padding:12px"><button onclick="delT(${t.id})" style="background:none;border:none;cursor:pointer;font-size:18px">🗑</button></td></tr>`).join('')});
+const addT=()=>{const t=document.getElementById('t1').value;if(!t)return;fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t,description:document.getElementById('t5').value,priority:document.getElementById('t2').value,status:document.getElementById('t3').value,category:document.getElementById('t4').value||'general'})}).then(()=>{document.getElementById('t1').value='';document.getElementById('t5').value='';rl()})};
+const delT=(id)=>{if(confirm('Delete?'))fetch('/api/tasks/'+id,{method:'DELETE'}).then(rl)};
+rl();
+</script>
+{% endblock %}

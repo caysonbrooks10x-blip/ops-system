@@ -1,0 +1,26 @@
+{% extends "../templates/base.html" %}
+{% block page_title %}Outreach Campaigns{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:20px;padding:20px">
+<div style="display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:10px">
+<input id="o1" placeholder="Campaign Name" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="o2" placeholder="Email Subject" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="o3" type="number" placeholder="Target #" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<button onclick="addO()" style="padding:8px 16px;background:#4361ee;color:#fff;border:none;border-radius:6px;cursor:pointer">Create Campaign</button>
+</div>
+</div>
+<div class="card" style="padding:20px">
+<table style="width:100%;border-collapse:collapse">
+<thead><tr style="text-align:left;color:#666;border-bottom:2px solid #eee"><th style="padding:10px">Campaign</th><th>Subject</th><th>Progress</th><th>Status</th><th></th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const lo=()=>{fetch('/api/outreach').then(r=>r.json()).then(d=>{document.getElementById('tbl').innerHTML=d.map(o=>`<tr style="border-bottom:1px solid #eee"><td style="padding:12px"><strong>${o.name}</strong></td><td style="padding:12px">${o.subject||''}</td><td style="padding:12px"><div style="width:150px;height:8px;background:#eee;border-radius:4px"><div style="width:${Math.min(100,o.target_count?o.sent_count/o.target_count*100:0)}%;height:100%;background:#4361ee;border-radius:4px"></div></div><small>${o.sent_count} / ${o.target_count}</small></td><td style="padding:12px"><span style="padding:4px 8px;border-radius:12px;font-size:12px;background:${o.status==='completed'?'#28a745':o.status==='active'?'#0dcaf0':'#6c757d'};color:#fff">${o.status}</span></td><td style="padding:12px"><button onclick="delO(${o.id})" style="background:none;border:none;cursor:pointer;font-size:18px">🗑</button></td></tr>`).join('')});
+const addO=()=>{const n=document.getElementById('o1').value;if(!n)return;fetch('/api/outreach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,subject:document.getElementById('o2').value,target_count:parseInt(document.getElementById('o3').value)||0})}).then(()=>{['o1','o2','o3'].forEach(id=>document.getElementById(id).value='');lo()})};
+const delO=(id)=>{if(confirm('Delete?'))fetch('/api/outreach/'+id,{method:'DELETE'}).then(lo)};
+lo();
+</script>
+{% endblock %}

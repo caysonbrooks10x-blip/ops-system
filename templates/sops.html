@@ -1,0 +1,27 @@
+{% extends "../templates/base.html" %}
+{% block page_title %}SOP Builder{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:20px;padding:20px">
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;margin-bottom:10px">
+<input id="s1" placeholder="SOP Title" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<select id="s2" style="padding:8px;border:1px solid #ddd;border-radius:6px"><option value="general">General</option><option value="onboarding">Onboarding</option><option value="support">Support</option><option value="sales">Sales</option><option value="content">Content</option></select>
+<input id="s3" placeholder="Version" value="1.0" style="padding:8px;border:1px solid #ddd;border-radius:6px;width:80px">
+<button onclick="addS()" style="padding:8px 16px;background:#4361ee;color:#fff;border:none;border-radius:6px;cursor:pointer">Create SOP</button>
+</div>
+<textarea id="s4" placeholder="Content (Markdown supported)" rows="5" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;resize:vertical;font-family:monospace"></textarea>
+</div>
+<div class="card" style="padding:20px">
+<table style="width:100%;border-collapse:collapse">
+<thead><tr style="text-align:left;color:#666;border-bottom:2px solid #eee"><th style="padding:10px">Title</th><th>Category</th><th>Version</th><th>Status</th><th></th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const ls=()=>{fetch('/api/sops').then(r=>r.json()).then(d=>{document.getElementById('tbl').innerHTML=d.map(s=>`<tr style="border-bottom:1px solid #eee"><td style="padding:12px"><strong>${s.title}</strong></td><td style="padding:12px">${s.category}</td><td style="padding:12px">v${s.version}</td><td style="padding:12px"><span style="padding:4px 8px;border-radius:12px;font-size:12px;background:${s.status==='active'?'#28a745':s.status==='review'?'#ffc107':'#6c757d'};color:#fff">${s.status}</span></td><td style="padding:12px"><button onclick="delS(${s.id})" style="background:none;border:none;cursor:pointer;font-size:18px">🗑</button></td></tr>`).join('')});
+const addS=()=>{const t=document.getElementById('s1').value;if(!t)return;fetch('/api/sops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t,content:document.getElementById('s4').value,category:document.getElementById('s2').value,version:document.getElementById('s3').value||'1.0'})}).then(()=>{['s1','s4'].forEach(id=>document.getElementById(id).value='');ls()})};
+const delS=(id)=>{if(confirm('Delete?'))fetch('/api/sops/'+id,{method:'DELETE'}).then(ls)};
+ls();
+</script>
+{% endblock %}

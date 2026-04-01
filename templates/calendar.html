@@ -1,0 +1,27 @@
+{% extends "../templates/base.html" %}
+{% block page_title %}Calendar & Events{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:20px;padding:20px">
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:10px">
+<input id="e1" placeholder="Event Title" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="e2" type="datetime-local" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="e3" type="datetime-local" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<input id="e4" placeholder="Location" style="padding:8px;border:1px solid #ddd;border-radius:6px">
+<button onclick="addE()" style="padding:8px 16px;background:#4361ee;color:#fff;border:none;border-radius:6px;cursor:pointer">Add Event</button>
+</div>
+</div>
+<div class="card" style="padding:20px">
+<table style="width:100%;border-collapse:collapse">
+<thead><tr style="text-align:left;color:#666;border-bottom:2px solid #eee"><th style="padding:10px">Event</th><th>Start</th><th>End</th><th>Location</th><th></th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const le=()=>{fetch('/api/events').then(r=>r.json()).then(d=>{document.getElementById('tbl').innerHTML=d.map(e=>`<tr style="border-bottom:1px solid #eee"><td style="padding:12px"><strong>${e.title}</strong></td><td style="padding:12px">${e.start_time||''}</td><td style="padding:12px">${e.end_time||''}</td><td style="padding:12px">${e.location||'-'}</td><td style="padding:12px"><button onclick="delE(${e.id})" style="background:none;border:none;cursor:pointer;font-size:18px">🗑</button></td></tr>`).join('')});
+const addE=()=>{const t=document.getElementById('e1').value;if(!t)return;fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t,start_time:document.getElementById('e2').value,end_time:document.getElementById('e3').value,location:document.getElementById('e4').value})}).then(()=>{['e1','e2','e3','e4'].forEach(id=>document.getElementById(id).value='');le()})};
+const delE=(id)=>{if(confirm('Delete?'))fetch('/api/events/'+id,{method:'DELETE'}).then(le)};
+le();
+</script>
+{% endblock %}
